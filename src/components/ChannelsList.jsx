@@ -1,7 +1,9 @@
 import { ActionIcon, Menu } from '@mantine/core';
+import { useTranslation } from 'react-i18next';
 import useChatStore from '../stores/useChatStore.js';
 
-const ChannelsList = ({channels, currentChannelId, disabled}) => {
+const ChannelsList = ({ channels, currentChannelId, disabled }) => {
+    const { t } = useTranslation();
     const setCurrentChannelId = useChatStore(
         (state) => state.setCurrentChannelId,
     );
@@ -13,30 +15,30 @@ const ChannelsList = ({channels, currentChannelId, disabled}) => {
     return (
         <aside className="channels-panel">
             <div className="channels-heading">
-                <h2>Каналы</h2>
+                <h2>{t('channels.heading')}</h2>
                 <ActionIcon
                     id="add-channel-button"
                     type="button"
                     variant="light"
                     color="var(--color-primary)"
-                    aria-label="Добавить канал"
+                    aria-label={t('channels.titles.add')}
                     disabled={disabled}
                     onClick={() => openModal('add')}>
                     +
                 </ActionIcon>
             </div>
-            {channels.length === 0 && <p>Каналов пока нет</p>}
+            {channels.length === 0 && (<p>{t('channels.empty')}</p>)}
             <ul className="channels-list">
                 {channels.map((channel) => (
                     <li key={channel.id} className="channel-row">
                         <button
                             type="button"
                             className="channel-button"
-                            title={`# ${channel.name}`}
+                            title={t('channels.label', {name: channel.name})}
                             disabled={disabled}
                             aria-pressed={String(channel.id) === String(currentChannelId)}
                             onClick={() => setCurrentChannelId(channel.id)}>
-                            # {channel.name}
+                            {t('channels.label', {name: channel.name})}
                         </button>
 
                         {channel.removable && (
@@ -50,7 +52,7 @@ const ChannelsList = ({channels, currentChannelId, disabled}) => {
                                         type="button"
                                         variant="subtle"
                                         color="var(--color-primary)"
-                                        aria-label={`Управление каналом ${channel.name}`}
+                                        aria-label={t('channels.manage', {name: channel.name,})}
                                         disabled={disabled}>
                                         :
                                     </ActionIcon>
@@ -58,14 +60,14 @@ const ChannelsList = ({channels, currentChannelId, disabled}) => {
 
                                 <Menu.Dropdown>
                                     <Menu.Item
-                                        onClick={() => openModal('rename', channel.id)}>
-                                        Переименовать
+                                        onClick={() => {openModal('rename', channel.id)}}>
+                                        {t('channels.actions.rename')}
                                     </Menu.Item>
 
                                     <Menu.Item
                                         color="red"
-                                        onClick={() => openModal('remove', channel.id)}>
-                                        Удалить
+                                        onClick={() => {openModal('remove', channel.id);}}>
+                                        {t('channels.actions.remove')}
                                     </Menu.Item>
                                 </Menu.Dropdown>
                             </Menu>

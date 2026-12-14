@@ -1,13 +1,11 @@
 import { hasLength } from '@mantine/form';
 
-const checkLength = hasLength(
-    { min: 3, max: 20 },
-    'От 3 до 20 символов',
-);
-
-export const validateChannelName = (value, channels, excludedId = null,) => {
+export const validateChannelName = (t, value, channels, excludedId = null) => {
     const name = value.trim();
-    const lengthError = checkLength(name);
+    const lengthError = hasLength(
+        { min: 3, max: 20 },
+        t('validation.nameLength'),
+    )(name);
 
     if (lengthError) {
         return lengthError;
@@ -18,5 +16,5 @@ export const validateChannelName = (value, channels, excludedId = null,) => {
         && channel.name.trim().toLowerCase() === name.toLowerCase()
     ));
 
-    return exists ? 'Канал с таким именем уже существует' : null;
+    return exists ? t('validation.uniqueChannel') : null;
 };

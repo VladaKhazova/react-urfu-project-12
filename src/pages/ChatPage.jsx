@@ -1,20 +1,32 @@
 import { useEffect } from 'react';
 import { useIsMutating, useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { fetchChatData } from '../api/chat.js';
 import useChatStore from '../stores/useChatStore.js';
+import useAuthStore from '../stores/useAuthStore.js';
 import useChatSocket from '../hooks/useChatSocket.js';
 import MessageForm from '../components/MessageForm.jsx';
 import ChannelsList from '../components/ChannelsList.jsx';
 import ChannelModal from '../components/ChannelModal.jsx';
-import useAuthStore from "../stores/useAuthStore.js";
 
 const ChatPage = ({ socket }) => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const token = localStorage.getItem('token');
-    const currentChannelId = useChatStore((state) => state.currentChannelId);
-    const setCurrentChannelId = useChatStore((state) => state.setCurrentChannelId);
-    const closeModal = useChatStore((state) => state.closeModal);
+
+    const currentChannelId = useChatStore(
+        (state) => state.currentChannelId,
+    );
+
+    const setCurrentChannelId = useChatStore(
+        (state) => state.setCurrentChannelId,
+    );
+
+    const closeModal = useChatStore(
+        (state) => state.closeModal,
+    );
+
     const {
         data,
         isPending,
@@ -71,9 +83,9 @@ const ChatPage = ({ socket }) => {
     if (isError && !data) {
         return (
             <main className="page">
-                <p className="form-error" role="alert">Не удалось загрузить чат. Попробуйте ещё раз</p>
+                <p className="form-error" role="alert">{t('chat.loadError')}</p>
                 <button type="button" onClick={() => refetch()}>
-                    Повторить
+                    {t('common.retry')}
                 </button>
             </main>
         );
@@ -82,16 +94,16 @@ const ChatPage = ({ socket }) => {
     if (isPending) {
         return (
             <main className="page">
-                <p role="status">Загрузка чата...</p>
+                <p role="status">{t('chat.loading')}</p>
             </main>
         );
     }
 
-    const defaultChannel = channels.find((channel) => channel.name.toLowerCase() === 'general') ?? channels[0];
-    const currentChannel = channels.find((channel) => String(channel.id) === String(currentChannelId)) ?? defaultChannel;
+    const defaultChannel = channels.find((channel) => channel.name.toLowerCase() === 'general',) ?? channels[0];
+    const currentChannel = channels.find((channel) => String(channel.id) === String(currentChannelId),) ?? defaultChannel;
 
     const channelMessages = currentChannel
-        ? data.messages.filter((message) => String(message.channelId) === String(currentChannel.id))
+        ? data.messages.filter((message) => String(message.channelId) === String(currentChannel.id),)
         : [];
 
     return (
@@ -107,11 +119,13 @@ const ChatPage = ({ socket }) => {
                     aria-labelledby="channel-title">
                     <header className="chat-header">
                         <h1 id="channel-title">
-                            {currentChannel ? `# ${currentChannel.name}` : 'Чат'}
+                            {currentChannel
+                                ? t('channels.label', {name: currentChannel.name})
+                                : t('chat.title')}
                         </h1>
                         {isError && (
                             <p className="form-error" role="alert">
-                                Не удалось обновить чат. Проверьте соединение
+                                {t('chat.refreshError')}
                             </p>
                         )}
                     </header>
@@ -127,7 +141,7 @@ const ChatPage = ({ socket }) => {
                                 ))}
                             </ul>
                         ) : (
-                            <p>{currentChannel ? 'Сообщений пока нет' : 'Нет доступных каналов'}</p>
+                            <p>{currentChannel ? t('messages.empty') : t('messages.noChannels')}</p>
                         )}
                     </div>
 

@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router';
+import { Trans, useTranslation } from 'react-i18next';
 import { createMessage } from '../api/chat.js';
 import { addMessageToCache } from '../utils/chatCache.js';
-import useAuthStore from "../stores/useAuthStore.js";
+import useAuthStore from '../stores/useAuthStore.js';
 
 const MessageForm = ({ channelId }) => {
+    const { t } = useTranslation();
     const [body, setBody] = useState('');
     const navigate = useNavigate();
     const queryClient = useQueryClient();
@@ -33,7 +35,7 @@ const MessageForm = ({ channelId }) => {
                 queryKey: ['chat', token],
                 exact: true,
             });
-        }
+        },
     });
 
     const handleSubmit = (event) => {
@@ -45,15 +47,17 @@ const MessageForm = ({ channelId }) => {
         mutation.mutate({
             body: messageBody,
             channelId,
-            username
+            username,
         });
     };
 
     if (!username) {
         return (
             <p className="form-error" role="alert">
-                Для отправки сообщений нужно{' '}
-                <Link to="/login">войти заново</Link>.
+                <Trans
+                    i18nKey="messages.loginRequired"
+                    components={{login: <Link to="/login" />}}
+                />
             </p>
         );
     }
@@ -64,8 +68,8 @@ const MessageForm = ({ channelId }) => {
                 <input
                     type="text"
                     name="body"
-                    aria-label="Новое сообщение"
-                    placeholder="Введите сообщение…"
+                    aria-label={t('messages.new')}
+                    placeholder={t('messages.placeholder')}
                     autoComplete="off"
                     value={body}
                     disabled={!channelId || mutation.isPending}
@@ -77,14 +81,13 @@ const MessageForm = ({ channelId }) => {
                 <button
                     type="submit"
                     disabled={!channelId || !body.trim() || mutation.isPending}>
-                    {mutation.isPending ? 'Отправляем…' : 'Отправить'}
+                    {mutation.isPending ? t('messages.sending') : t('messages.send')}
                 </button>
             </div>
 
             {mutation.isError && (
                 <p className="form-error" role="alert">
-                    Отправка не подтверждена.
-                    Проверьте историю сообщений перед повторной отправкой
+                    {t('messages.sendError')}
                 </p>
             )}
         </form>

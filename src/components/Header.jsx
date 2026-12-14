@@ -1,12 +1,14 @@
 import { Link, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import useAuthStore from '../stores/useAuthStore.js';
 
 const Header = () => {
+    const { t } = useTranslation();
+    const navigate = useNavigate();
+    const queryClient = useQueryClient();
     const token = useAuthStore((state) => state.token);
     const logout = useAuthStore((state) => state.logout);
-    const queryClient = useQueryClient();
-    const navigate = useNavigate();
 
     const handleLogout = () => {
         logout();
@@ -18,7 +20,7 @@ const Header = () => {
         <header className="app-header">
             <div className="app-header-inner">
                 <Link className="app-brand" to="/">
-                    Hexlet Chat
+                    {t('app.name')}
                 </Link>
 
                 {token && (
@@ -26,7 +28,7 @@ const Header = () => {
                         className="logout-button"
                         type="button"
                         onClick={handleLogout}>
-                        Выйти
+                        {t('auth.logout')}
                     </button>
                 )}
             </div>

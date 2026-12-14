@@ -1,20 +1,21 @@
 import { hasLength, matchesField } from '@mantine/form';
 
-export const signupValidation = {
+export const signupValidation = (t) => ({
     username: hasLength(
         { min: 3, max: 20 },
-        'От 3 до 20 символов',
+        t('validation.nameLength'),
     ),
 
     password: (value) => (
-        value.length >= 6 ? null : 'Не менее 6 символов'
+        value.length >= 6 ? null : t('validation.passwordLength')
     ),
 
     confirmPassword: (value, values) => (
         value
             ? matchesField(
                 'password',
-                'Пароли должны совпадать',)(value, values)
-            : 'Подтвердите пароль'
+                t('validation.passwordMatch'),
+            )(value, values)
+            : t('validation.passwordConfirmation')
     ),
-};
+});

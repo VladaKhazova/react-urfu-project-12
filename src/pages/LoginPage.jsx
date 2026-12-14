@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { useForm } from '@mantine/form';
+import { isNotEmpty, useForm } from '@mantine/form';
 import { Link, useNavigate } from 'react-router';
-import useAuthStore from "../stores/useAuthStore.js";
+import { useTranslation } from 'react-i18next';
+import useAuthStore from '../stores/useAuthStore.js';
 
 const LoginPage = () => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const setAuth = useAuthStore((state) => state.setAuth);
     const [error, setError] = useState('');
@@ -15,6 +17,11 @@ const LoginPage = () => {
         initialValues: {
             username: '',
             password: '',
+        },
+
+        validate: {
+            username: isNotEmpty(t('validation.required')),
+            password: isNotEmpty(t('validation.required')),
         },
 
         onValuesChange: () => setError(''),
@@ -35,26 +42,26 @@ const LoginPage = () => {
             });
 
             if (response.status === 401) {
-                setError('Неверные имя пользователя или пароль');
+                setError('auth.errors.invalidCredentials');
                 return;
             }
 
             if (!response.ok) {
-                setError('Ошибка сервера. Попробуйте позже');
+                setError('auth.errors.server');
                 return;
             }
 
             const data = await response.json();
 
             if (typeof data.token !== 'string' || !data.token) {
-                setError('Сервер не вернул токен. Попробуйте позже');
+                setError('auth.errors.missingToken');
                 return;
             }
 
             setAuth(data);
             navigate('/', { replace: true });
         } catch {
-            setError('Не удалось выполнить вход. Попробуйте ещё раз');
+            setError('auth.errors.loginFailed');
         } finally {
             setIsSubmitting(false);
         }
@@ -62,13 +69,14 @@ const LoginPage = () => {
 
     return (
         <main className="page">
-            <h1>Войти</h1>
+            <h1>{t('auth.login')}</h1>
 
             <form
                 className="login-form"
+                noValidate
                 onSubmit={form.onSubmit(handleSubmit)}
             >
-                <label htmlFor="username">Имя пользователя</label>
+                <label htmlFor="username">{t('auth.username')}</label>
 
                 <input
                     id="username"
@@ -80,7 +88,13 @@ const LoginPage = () => {
                     {...form.getInputProps('username', { withError: false })}
                 />
 
-                <label htmlFor="password">Пароль</label>
+                {form.errors.username && (
+                    <p className="form-error" role="alert">
+                        {form.errors.username}
+                    </p>
+                )}
+
+                <label htmlFor="password">{t('auth.password')}</label>
 
                 <input
                     id="password"
@@ -92,18 +106,24 @@ const LoginPage = () => {
                     {...form.getInputProps('password', { withError: false })}
                 />
 
+                {form.errors.password && (
+                    <p className="form-error" role="alert">
+                        {form.errors.password}
+                    </p>
+                )}
+
                 {error && (
                     <p className="form-error" role="alert">
-                        {error}
+                        {t(error)}
                     </p>
                 )}
 
                 <button type="submit" disabled={isSubmitting}>
-                    {isSubmitting ? 'Входим...' : 'Войти'}
+                    {isSubmitting ? t('auth.loggingIn') : t('auth.login')}
                 </button>
             </form>
 
-            <Link to="/signup">Регистрация</Link>
+            <Link to="/signup">{t('auth.signup')}</Link>
         </main>
     );
 };
