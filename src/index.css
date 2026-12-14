@@ -62,3 +62,136 @@ a {
   opacity: 0.65;
   cursor: wait;
 }
+
+.chat-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  box-sizing: border-box;
+  width: calc(100% - 32px);
+  max-width: 1100px;
+  height: 80vh;
+  margin: 32px auto;
+  overflow: hidden;
+  background-color: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.channels-panel {
+  padding: 16px;
+  overflow-y: auto;
+  background-color: var(--color-background);
+  border-right: 1px solid var(--color-border);
+}
+
+.channels-panel h2 {
+  margin: 0 0 16px;
+  font-size: 20px;
+}
+
+.channels-list,
+.messages-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.channel-button {
+  width: 100%;
+  margin-bottom: 4px;
+  padding: 10px;
+  font: inherit;
+  color: var(--color-text);
+  text-align: left;
+  overflow-wrap: anywhere;
+  background-color: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.channel-button[aria-pressed='true'] {
+  color: #fff;
+  background-color: var(--color-primary);
+}
+
+.chat-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.chat-header {
+  padding: 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.chat-header h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.messages {
+  flex: 1;
+  min-height: 0;
+  padding: 16px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+.message {
+  margin-bottom: 12px;
+  white-space: pre-wrap;
+}
+
+.message-form {
+  display: flex;
+  gap: 8px;
+  padding: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.message-form input,
+.message-form button {
+  padding: 10px;
+  font: inherit;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+}
+
+.message-form input {
+  flex: 1;
+  min-width: 0;
+}
+
+.message-form input:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.message-form button {
+  color: #fff;
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.message-form button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .chat-layout {
+    grid-template-columns: 130px minmax(0, 1fr);
+    margin: 16px auto;
+  }
+
+  .channels-panel {
+    padding: 8px;
+  }
+
+  .message-form {
+    flex-direction: column;
+  }
+}
