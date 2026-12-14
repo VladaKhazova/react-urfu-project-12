@@ -50,6 +50,7 @@ const LoginPage = () => {
             }
 
             localStorage.setItem('token', data.token);
+            localStorage.setItem('username', data.username);
             navigate('/', { replace: true });
         } catch {
             setError('Не удалось выполнить вход. Попробуйте ещё раз');

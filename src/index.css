@@ -181,6 +181,25 @@ a {
   cursor: not-allowed;
 }
 
+.message-form {
+  flex-direction: column;
+}
+
+.message-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.message-controls input {
+  flex: 1;
+  min-width: 0;
+}
+
+.channel-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
 @media (max-width: 600px) {
   .chat-layout {
     grid-template-columns: 130px minmax(0, 1fr);
@@ -193,5 +212,8 @@ a {
 
   .message-form {
     flex-direction: column;
+  }
+  .message-controls {
+      flex-direction: column;
   }
 }

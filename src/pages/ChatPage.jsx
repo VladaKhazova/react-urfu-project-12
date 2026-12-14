@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import {useIsMutating, useQuery} from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { fetchChatData } from '../api/chat.js';
 import useChatStore from '../stores/useChatStore.js';
+import useChatSocket from "../hooks/useChatSocket.js";
+import MessageForm from "../components/MessageForm.jsx";
 
-const ChatPage = () => {
+const ChatPage = ({ socket }) => {
     const navigate = useNavigate();
     const token = localStorage.getItem('token');
     const currentChannelId = useChatStore((state) => state.currentChannelId);
@@ -21,6 +23,10 @@ const ChatPage = () => {
         enabled: Boolean(token),
         retry: false,
     });
+    useChatSocket(socket, token);
+    const isSending = useIsMutating({
+        mutationKey: ['send-message', token],
+    }) > 0;
     const channels = data?.channels;
 
     useEffect(() => {
@@ -40,7 +46,10 @@ const ChatPage = () => {
         );
 
         if (!currentChannelExists) {
-            setCurrentChannelId(channels[0]?.id ?? null);
+            const defaultChannel = channels.find(
+                (channel) => channel.name.toLowerCase() === 'general',
+            ) ?? channels[0];
+            setCurrentChannelId(defaultChannel?.id ?? null);
         }
     }, [channels, currentChannelId, setCurrentChannelId]);
 
@@ -48,7 +57,7 @@ const ChatPage = () => {
         return null;
     }
 
-    if (isError) {
+    if (isError && !data) {
         return (
             <main className="page">
                 <p className="form-error" role="alert">Не удалось загрузить чат. Попробуйте ещё раз</p>
@@ -83,6 +92,7 @@ const ChatPage = () => {
                             <button
                                 type="button"
                                 className="channel-button"
+                                disabled={isSending}
                                 aria-pressed={String(channel.id) === String(currentChannel?.id)}
                                 onClick={() => setCurrentChannelId(channel.id)}>
                                 # {channel.name}
@@ -97,6 +107,11 @@ const ChatPage = () => {
                 aria-labelledby="channel-title">
                 <header className="chat-header">
                     <h1 id="channel-title">{currentChannel ? `# ${currentChannel.name}` : 'Чат'}</h1>
+                    {isError && (
+                        <p className="form-error" role="alert">
+                            Не удалось обновить чат. Проверьте соединение.
+                        </p>
+                    )}
                 </header>
 
                 <div className="messages">
@@ -114,19 +129,7 @@ const ChatPage = () => {
                     )}
                 </div>
 
-                <form
-                    className="message-form"
-                    onSubmit={(event) => event.preventDefault()}>
-                    <input type="text"
-                        name="body"
-                        aria-label="Новое сообщение"
-                        placeholder="Введите сообщение…"
-                        autoComplete="off"
-                        disabled={!currentChannel}/>
-                    <button type="submit" disabled>
-                        Отправить
-                    </button>
-                </form>
+                <MessageForm channelId={currentChannel?.id} />
             </section>
         </main>
     );
