@@ -7,6 +7,9 @@
 Учебный проект Хекслета: https://ru.hexlet.io/
 Как это должно работать: https://files.hexlet.app/a/ose685
 
+## Демо
+
+[Открыть демо-чат](https://react-urfu-project-12-vhlsy.onrender.com)
 
 ## Стек
 
