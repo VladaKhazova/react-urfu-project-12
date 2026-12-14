@@ -1,12 +1,10 @@
 import { Navigate, Outlet } from 'react-router';
+import useAuthStore from '../stores/useAuthStore.js';
 
 const ProtectedRoute = () => {
-    const token = localStorage.getItem('token');
-    if (!token) {
-        return <Navigate to="/login" replace />;
-    }
+    const token = useAuthStore((state) => state.token);
 
-    return <Outlet />;
+    return token ? <Outlet /> : <Navigate to="/login" replace />;
 };
 
 export default ProtectedRoute;

@@ -7,6 +7,7 @@ import useChatSocket from '../hooks/useChatSocket.js';
 import MessageForm from '../components/MessageForm.jsx';
 import ChannelsList from '../components/ChannelsList.jsx';
 import ChannelModal from '../components/ChannelModal.jsx';
+import useAuthStore from "../stores/useAuthStore.js";
 
 const ChatPage = ({ socket }) => {
     const navigate = useNavigate();
@@ -40,12 +41,11 @@ const ChatPage = ({ socket }) => {
     }, [closeModal]);
     useEffect(() => {
         if (error?.status === 401) {
-            localStorage.removeItem('token');
-            localStorage.removeItem('username');
+            useAuthStore.getState().logout(token);
             closeModal();
             navigate('/login', { replace: true });
         }
-    }, [error, navigate, closeModal]);
+    }, [error, navigate, closeModal, token]);
 
     useEffect(() => {
         if (!channels) {

@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router';
 import { createMessage } from '../api/chat.js';
 import { addMessageToCache } from '../utils/chatCache.js';
+import useAuthStore from "../stores/useAuthStore.js";
 
 const MessageForm = ({ channelId }) => {
     const [body, setBody] = useState('');
@@ -23,8 +24,7 @@ const MessageForm = ({ channelId }) => {
 
         onError: (error) => {
             if (error.status === 401) {
-                localStorage.removeItem('token');
-                localStorage.removeItem('username');
+                useAuthStore.getState().logout(token);
                 navigate('/login', { replace: true });
                 return;
             }

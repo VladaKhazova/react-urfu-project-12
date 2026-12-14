@@ -6,6 +6,7 @@ import { createChannel, renameChannel, removeChannel } from '../api/chat.js';
 import { upsertChannelInCache, removeChannelFromCache } from '../utils/chatCache.js';
 import useChatStore from '../stores/useChatStore.js';
 import {validateChannelName} from "../utils/channelValidator.js";
+import useAuthStore from "../stores/useAuthStore.js";
 
 const labels = {
     add: 'Добавить',
@@ -71,8 +72,7 @@ const ChannelModalForm = ({ modal, channels }) => {
         onError: (error) => {
             if (!isCurrent()) return;
             if (error.status === 401) {
-                localStorage.removeItem('token');
-                localStorage.removeItem('username');
+                useAuthStore.getState().logout(token);
                 closeModal();
                 navigate('/login', { replace: true });
                 return;

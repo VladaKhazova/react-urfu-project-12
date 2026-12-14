@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { useForm } from '@mantine/form';
 import { Link, useNavigate } from 'react-router';
+import useAuthStore from "../stores/useAuthStore.js";
 
 const LoginPage = () => {
     const navigate = useNavigate();
+    const setAuth = useAuthStore((state) => state.setAuth);
     const [error, setError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -49,8 +51,7 @@ const LoginPage = () => {
                 return;
             }
 
-            localStorage.setItem('token', data.token);
-            localStorage.setItem('username', data.username);
+            setAuth(data);
             navigate('/', { replace: true });
         } catch {
             setError('Не удалось выполнить вход. Попробуйте ещё раз');
@@ -102,7 +103,7 @@ const LoginPage = () => {
                 </button>
             </form>
 
-            <Link to="/">На главную</Link>
+            <Link to="/signup">Регистрация</Link>
         </main>
     );
 };
