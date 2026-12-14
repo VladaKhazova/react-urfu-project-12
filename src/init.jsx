@@ -1,18 +1,49 @@
 import { MantineProvider } from '@mantine/core';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Notifications, notifications } from '@mantine/notifications';
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { I18nextProvider } from 'react-i18next';
 import initI18n from './i18n.js';
 import App from './App.jsx';
+import NetworkNotifications from './components/NetworkNotifications.jsx';
 
 const init = async (socket) => {
     const i18n = await initI18n();
-    const queryClient = new QueryClient();
+    const showRequestError = (error, messageKey) => {
+        if (error?.status === 401 || navigator.onLine === false) {
+            return;
+        }
+
+        notifications.show({
+            id: 'request-error',
+            color: 'red',
+            message: i18n.t(messageKey),
+            closeButtonProps: {'aria-label': i18n.t('notifications.close'),},
+        });
+    };
+
+    const queryClient = new QueryClient({
+        queryCache: new QueryCache({
+            onError: (error) => {
+                showRequestError(error, 'notifications.loadError');
+            },
+        }),
+
+        mutationCache: new MutationCache({
+            onError: (error) => {
+                if (!error?.status || error.status >= 500) {
+                    showRequestError(error, 'notifications.requestError',);
+                }
+            },
+        }),
+    });
     document.documentElement.lang = 'ru';
     document.title = i18n.t('app.name');
     return (
         <I18nextProvider i18n={i18n}>
             <MantineProvider forceColorScheme="light">
+                <Notifications position="top-right" autoClose={5000} limit={3}/>
                 <QueryClientProvider client={queryClient}>
+                    <NetworkNotifications />
                     <App socket={socket} />
                 </QueryClientProvider>
             </MantineProvider>

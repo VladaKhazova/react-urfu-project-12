@@ -8,6 +8,7 @@ import {upsertChannelInCache, removeChannelFromCache } from '../utils/chatCache.
 import { validateChannelName } from '../utils/channelValidator.js';
 import useChatStore from '../stores/useChatStore.js';
 import useAuthStore from '../stores/useAuthStore.js';
+import {notifications} from "@mantine/notifications";
 
 const ChannelModalForm = ({ modal, channels }) => {
     const { t } = useTranslation();
@@ -64,14 +65,26 @@ const ChannelModalForm = ({ modal, channels }) => {
 
         onSuccess: async (result) => {
             if (isRemove) {
-                await removeChannelFromCache(queryClient, token, result.id,);
+                await removeChannelFromCache(queryClient, token, result.id);
             } else {
-                await upsertChannelInCache(queryClient, token, result,);
+                await upsertChannelInCache(queryClient, token, result);
             }
-            if (!isCurrent()) return;
+
+            if (!isCurrent()) {
+                return;
+            }
+
             if (isAdd) {
                 setCurrentChannelId(result.id);
             }
+
+            notifications.show({
+                color: 'green',
+                message: t(`notifications.channels.${modal.type}`),
+                closeButtonProps: {
+                    'aria-label': t('notifications.close'),
+                },
+            });
             closeModal();
         },
 
