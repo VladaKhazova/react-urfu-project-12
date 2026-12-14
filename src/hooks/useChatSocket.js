@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { addMessageToCache } from '../utils/chatCache.js';
+import {addMessageToCache, upsertChannelInCache, removeChannelFromCache, refreshChatCache} from '../utils/chatCache.js';
 
 const useChatSocket = (socket, token) => {
     const queryClient = useQueryClient();
@@ -9,25 +9,26 @@ const useChatSocket = (socket, token) => {
             return;
         }
 
-        const filters = {
-            queryKey: ['chat', token],
-            exact: true,
-        };
-
-        const refreshChat = async () => {
-            await queryClient.cancelQueries(filters);
-            await queryClient.invalidateQueries(filters);
-        };
-
         const handleNewMessage = (message) => {
             void addMessageToCache(queryClient, token, message);
         };
 
+        const handleChannelChange = (channel) => {
+            void upsertChannelInCache(queryClient, token, channel);
+        };
+
+        const handleRemoveChannel = ({ id }) => {
+            void removeChannelFromCache(queryClient, token, id);
+        };
+
         const handleConnect = () => {
-            void refreshChat();
+            void refreshChatCache(queryClient, token);
         };
 
         socket.on('newMessage', handleNewMessage);
+        socket.on('newChannel', handleChannelChange);
+        socket.on('renameChannel', handleChannelChange);
+        socket.on('removeChannel', handleRemoveChannel);
         socket.on('connect', handleConnect);
 
         if (socket.connected) {
@@ -36,6 +37,9 @@ const useChatSocket = (socket, token) => {
 
         return () => {
             socket.off('newMessage', handleNewMessage);
+            socket.off('newChannel', handleChannelChange);
+            socket.off('renameChannel', handleChannelChange);
+            socket.off('removeChannel', handleRemoveChannel);
             socket.off('connect', handleConnect);
         };
     }, [socket, token, queryClient]);

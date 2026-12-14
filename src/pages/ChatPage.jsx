@@ -1,16 +1,19 @@
 import { useEffect } from 'react';
-import {useIsMutating, useQuery} from '@tanstack/react-query';
+import { useIsMutating, useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { fetchChatData } from '../api/chat.js';
 import useChatStore from '../stores/useChatStore.js';
-import useChatSocket from "../hooks/useChatSocket.js";
-import MessageForm from "../components/MessageForm.jsx";
+import useChatSocket from '../hooks/useChatSocket.js';
+import MessageForm from '../components/MessageForm.jsx';
+import ChannelsList from '../components/ChannelsList.jsx';
+import ChannelModal from '../components/ChannelModal.jsx';
 
 const ChatPage = ({ socket }) => {
     const navigate = useNavigate();
     const token = localStorage.getItem('token');
     const currentChannelId = useChatStore((state) => state.currentChannelId);
     const setCurrentChannelId = useChatStore((state) => state.setCurrentChannelId);
+    const closeModal = useChatStore((state) => state.closeModal);
     const {
         data,
         isPending,
@@ -27,14 +30,22 @@ const ChatPage = ({ socket }) => {
     const isSending = useIsMutating({
         mutationKey: ['send-message', token],
     }) > 0;
+    const isChangingChannel = useIsMutating({
+        mutationKey: ['change-channel', token],
+    }) > 0;
     const channels = data?.channels;
 
     useEffect(() => {
+        return () => closeModal();
+    }, [closeModal]);
+    useEffect(() => {
         if (error?.status === 401) {
             localStorage.removeItem('token');
+            localStorage.removeItem('username');
+            closeModal();
             navigate('/login', { replace: true });
         }
-    }, [error, navigate]);
+    }, [error, navigate, closeModal]);
 
     useEffect(() => {
         if (!channels) {
@@ -76,62 +87,55 @@ const ChatPage = ({ socket }) => {
         );
     }
 
-    const currentChannel = channels.find((channel) => String(channel.id) === String(currentChannelId)) ?? channels[0];
+    const defaultChannel = channels.find((channel) => channel.name.toLowerCase() === 'general') ?? channels[0];
+    const currentChannel = channels.find((channel) => String(channel.id) === String(currentChannelId)) ?? defaultChannel;
+
     const channelMessages = currentChannel
-        ? data.messages.filter((message) => (String(message.channelId) === String(currentChannel.id)))
+        ? data.messages.filter((message) => String(message.channelId) === String(currentChannel.id))
         : [];
 
     return (
-        <main className="chat-layout">
-            <aside className="channels-panel">
-                <h2>Каналы</h2>
-                {channels.length === 0 && <p>Каналов пока нет.</p>}
-                <ul className="channels-list">
-                    {channels.map((channel) => (
-                        <li key={channel.id}>
-                            <button
-                                type="button"
-                                className="channel-button"
-                                disabled={isSending}
-                                aria-pressed={String(channel.id) === String(currentChannel?.id)}
-                                onClick={() => setCurrentChannelId(channel.id)}>
-                                # {channel.name}
-                            </button>
-                        </li>
-                    ))}
-                </ul>
-            </aside>
+        <>
+            <main className="chat-layout">
+                <ChannelsList
+                    channels={channels}
+                    currentChannelId={currentChannel?.id}
+                    disabled={isSending || isChangingChannel}/>
 
-            <section
-                className="chat-panel"
-                aria-labelledby="channel-title">
-                <header className="chat-header">
-                    <h1 id="channel-title">{currentChannel ? `# ${currentChannel.name}` : 'Чат'}</h1>
-                    {isError && (
-                        <p className="form-error" role="alert">
-                            Не удалось обновить чат. Проверьте соединение.
-                        </p>
-                    )}
-                </header>
+                <section
+                    className="chat-panel"
+                    aria-labelledby="channel-title">
+                    <header className="chat-header">
+                        <h1 id="channel-title">
+                            {currentChannel ? `# ${currentChannel.name}` : 'Чат'}
+                        </h1>
+                        {isError && (
+                            <p className="form-error" role="alert">
+                                Не удалось обновить чат. Проверьте соединение
+                            </p>
+                        )}
+                    </header>
 
-                <div className="messages">
-                    {channelMessages.length > 0 ? (
-                        <ul className="messages-list">
-                            {channelMessages.map((message) => (
-                                <li key={message.id} className="message">
-                                    <strong>{message.username}: </strong>
-                                    {message.body}
-                                </li>
-                            ))}
-                        </ul>
-                    ) : (
-                        <p>{currentChannel ? 'Сообщений пока нет.' : 'Нет доступных каналов.'}</p>
-                    )}
-                </div>
+                    <div className="messages">
+                        {channelMessages.length > 0 ? (
+                            <ul className="messages-list">
+                                {channelMessages.map((message) => (
+                                    <li key={message.id} className="message">
+                                        <strong>{message.username}: </strong>
+                                        {message.body}
+                                    </li>
+                                ))}
+                            </ul>
+                        ) : (
+                            <p>{currentChannel ? 'Сообщений пока нет' : 'Нет доступных каналов'}</p>
+                        )}
+                    </div>
 
-                <MessageForm channelId={currentChannel?.id} />
-            </section>
-        </main>
+                    <MessageForm channelId={currentChannel?.id} />
+                </section>
+            </main>
+            <ChannelModal channels={channels} />
+        </>
     );
 };
 
