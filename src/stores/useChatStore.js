@@ -1,25 +1,9 @@
-import { create } from 'zustand';
+import { useStore } from 'zustand';
+import { useAppStores } from './AppStoresContext.js';
 
-const useChatStore = create((set) => ({
-    currentChannelId: null,
-    modal: null,
-
-    setCurrentChannelId: (channelId) => {
-        set({ currentChannelId: channelId });
-    },
-
-    openModal: (type, channelId = null) => {
-        set({
-            modal: {
-                type,
-                channelId,
-            },
-        });
-    },
-
-    closeModal: () => {
-        set({ modal: null });
-    }
-}));
+const useChatStore = (selector) => {
+    const { chatStore } = useAppStores();
+    return useStore(chatStore, selector);
+};
 
 export default useChatStore;

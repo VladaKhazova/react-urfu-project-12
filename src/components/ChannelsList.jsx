@@ -8,9 +8,7 @@ const ChannelsList = ({ channels, currentChannelId, disabled }) => {
         (state) => state.setCurrentChannelId,
     );
 
-    const openModal = useChatStore(
-        (state) => state.openModal,
-    );
+    const openModal = useChatStore((state) => state.openModal);
 
     return (
         <aside className="channels-panel">
@@ -21,7 +19,7 @@ const ChannelsList = ({ channels, currentChannelId, disabled }) => {
                     type="button"
                     variant="light"
                     color="var(--color-primary)"
-                    aria-label={t('channels.titles.add')}
+                    title={t('channels.titles.add')}
                     disabled={disabled}
                     onClick={() => openModal('add')}>
                     +
@@ -34,11 +32,11 @@ const ChannelsList = ({ channels, currentChannelId, disabled }) => {
                         <button
                             type="button"
                             className="channel-button"
-                            title={t('channels.label', {name: channel.name})}
+                            title={t('channels.label', { name: channel.name })}
                             disabled={disabled}
                             aria-pressed={String(channel.id) === String(currentChannelId)}
                             onClick={() => setCurrentChannelId(channel.id)}>
-                            {t('channels.label', {name: channel.name})}
+                            {t('channels.label', { name: channel.name })}
                         </button>
 
                         {channel.removable && (
@@ -52,7 +50,7 @@ const ChannelsList = ({ channels, currentChannelId, disabled }) => {
                                         type="button"
                                         variant="subtle"
                                         color="var(--color-primary)"
-                                        aria-label={t('channels.manage', {name: channel.name,})}
+                                        aria-label={t('channels.manage')}
                                         disabled={disabled}>
                                         :
                                     </ActionIcon>
@@ -60,7 +58,7 @@ const ChannelsList = ({ channels, currentChannelId, disabled }) => {
 
                                 <Menu.Dropdown>
                                     <Menu.Item
-                                        onClick={() => {openModal('rename', channel.id)}}>
+                                        onClick={() => {openModal('rename', channel.id);}}>
                                         {t('channels.actions.rename')}
                                     </Menu.Item>
 

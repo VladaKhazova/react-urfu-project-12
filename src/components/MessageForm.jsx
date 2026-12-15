@@ -5,15 +5,16 @@ import { Trans, useTranslation } from 'react-i18next';
 import { createMessage } from '../api/chat.js';
 import { addMessageToCache } from '../utils/chatCache.js';
 import useAuthStore from '../stores/useAuthStore.js';
-import cleanText from "../utils/profanity.js";
+import cleanText from '../utils/profanity.js';
 
 const MessageForm = ({ channelId }) => {
     const { t } = useTranslation();
     const [body, setBody] = useState('');
     const navigate = useNavigate();
     const queryClient = useQueryClient();
-    const token = localStorage.getItem('token');
-    const username = localStorage.getItem('username');
+    const token = useAuthStore((state) => state.token);
+    const username = useAuthStore((state) => state.username);
+    const logout = useAuthStore((state) => state.logout);
     const mutation = useMutation({
         mutationKey: ['send-message', token],
         mutationFn: (message) => createMessage(token, message),
@@ -27,7 +28,7 @@ const MessageForm = ({ channelId }) => {
 
         onError: (error) => {
             if (error.status === 401) {
-                useAuthStore.getState().logout(token);
+                logout(token);
                 navigate('/login', { replace: true });
                 return;
             }
@@ -57,7 +58,7 @@ const MessageForm = ({ channelId }) => {
             <p className="form-error" role="alert">
                 <Trans
                     i18nKey="messages.loginRequired"
-                    components={{login: <Link to="/login" />}}
+                    components={{ login: <Link to="/login" /> }}
                 />
             </p>
         );

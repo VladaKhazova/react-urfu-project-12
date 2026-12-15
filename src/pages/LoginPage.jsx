@@ -37,7 +37,6 @@ const LoginPage = () => {
                 headers: {
                     'Content-Type': 'application/json',
                 },
-
                 body: JSON.stringify(values),
             });
 
@@ -76,7 +75,7 @@ const LoginPage = () => {
                 noValidate
                 onSubmit={form.onSubmit(handleSubmit)}
             >
-                <label htmlFor="username">{t('auth.username')}</label>
+                <label htmlFor="username">{t('auth.nickname')}</label>
 
                 <input
                     id="username"

@@ -9,12 +9,13 @@ import useChatSocket from '../hooks/useChatSocket.js';
 import MessageForm from '../components/MessageForm.jsx';
 import ChannelsList from '../components/ChannelsList.jsx';
 import ChannelModal from '../components/ChannelModal.jsx';
-import cleanText from "../utils/profanity.js";
+import cleanText from '../utils/profanity.js';
 
 const ChatPage = ({ socket }) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
-    const token = localStorage.getItem('token');
+    const logout = useAuthStore((state) => state.logout);
+    const token = useAuthStore((state) => state.token);
 
     const currentChannelId = useChatStore(
         (state) => state.currentChannelId,
@@ -24,9 +25,7 @@ const ChatPage = ({ socket }) => {
         (state) => state.setCurrentChannelId,
     );
 
-    const closeModal = useChatStore(
-        (state) => state.closeModal,
-    );
+    const closeModal = useChatStore((state) => state.closeModal);
 
     const {
         data,
@@ -54,11 +53,11 @@ const ChatPage = ({ socket }) => {
     }, [closeModal]);
     useEffect(() => {
         if (error?.status === 401) {
-            useAuthStore.getState().logout(token);
+            logout(token);
             closeModal();
             navigate('/login', { replace: true });
         }
-    }, [error, navigate, closeModal, token]);
+    }, [error, navigate, closeModal, token, logout]);
 
     useEffect(() => {
         if (!channels) {
@@ -66,7 +65,9 @@ const ChatPage = ({ socket }) => {
         }
 
         const currentChannelExists = channels.some(
-            (channel) => String(channel.id) === String(currentChannelId),
+            (channel) => (
+                String(channel.id) === String(currentChannelId)
+            ),
         );
 
         if (!currentChannelExists) {
@@ -100,11 +101,16 @@ const ChatPage = ({ socket }) => {
         );
     }
 
-    const defaultChannel = channels.find((channel) => channel.name.toLowerCase() === 'general',) ?? channels[0];
-    const currentChannel = channels.find((channel) => String(channel.id) === String(currentChannelId),) ?? defaultChannel;
+    const defaultChannel = channels.find(
+        (channel) => channel.name.toLowerCase() === 'general',
+    ) ?? channels[0];
+
+    const currentChannel = channels.find(
+        (channel) => String(channel.id) === String(currentChannelId),
+    ) ?? defaultChannel;
 
     const channelMessages = currentChannel
-        ? data.messages.filter((message) => String(message.channelId) === String(currentChannel.id),)
+        ? data.messages.filter((message) => (String(message.channelId) === String(currentChannel.id)),)
         : [];
 
     return (
@@ -121,7 +127,7 @@ const ChatPage = ({ socket }) => {
                     <header className="chat-header">
                         <h1 id="channel-title">
                             {currentChannel
-                                ? t('channels.label', {name: currentChannel.name})
+                                ? t('channels.label', {name: currentChannel.name,})
                                 : t('chat.title')}
                         </h1>
                         {isError && (

@@ -1,9 +1,9 @@
 export default {
     notifications: {
         close: 'Закрыть уведомление',
-        offline: 'Нет подключения к сети. Проверьте соединение.',
-        loadError: 'Не удалось загрузить данные. Попробуйте ещё раз.',
-        requestError: 'Не удалось выполнить запрос. Проверьте соединение и попробуйте ещё раз.',
+        offline: 'Ошибка соединения',
+        loadError: 'Ошибка соединения',
+        requestError: 'Ошибка соединения',
 
         channels: {
             add: 'Канал создан',
@@ -11,7 +11,7 @@ export default {
             remove: 'Канал удалён',
         },
     },
-    
+
     app: {
         name: 'Hexlet Chat',
     },
@@ -28,9 +28,10 @@ export default {
         loggingIn: 'Входим...',
         signup: 'Регистрация',
         register: 'Зарегистрироваться',
+        nickname: 'Ваш ник',
         username: 'Имя пользователя',
         password: 'Пароль',
-        confirmPassword: 'Подтвердите пароль',
+        confirmPassword: 'Подтвердить пароль',
         loginLink: 'Уже есть аккаунт? Войти',
         logout: 'Выйти',
         togglePassword: 'Показать или скрыть пароль',
@@ -65,7 +66,7 @@ export default {
         heading: 'Каналы',
         empty: 'Каналов пока нет',
         label: '# {{name}}',
-        manage: 'Управление каналом {{name}}',
+        manage: 'Управление каналом',
         name: 'Имя канала',
         unavailable: 'Канал уже удалён или недоступен для изменения',
 

@@ -1,23 +1,26 @@
 import { Button, Group, Modal, TextInput } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 import { useForm } from '@mantine/form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { Trans, useTranslation } from 'react-i18next';
-import {createChannel, renameChannel, removeChannel } from '../api/chat.js';
-import {upsertChannelInCache, removeChannelFromCache } from '../utils/chatCache.js';
+import {createChannel, renameChannel, removeChannel,} from '../api/chat.js';
+import {upsertChannelInCache, removeChannelFromCache,} from '../utils/chatCache.js';
 import { validateChannelName } from '../utils/channelValidator.js';
+import { useAppStores } from '../stores/AppStoresContext.js';
 import useChatStore from '../stores/useChatStore.js';
 import useAuthStore from '../stores/useAuthStore.js';
-import {notifications} from "@mantine/notifications";
-import cleanText from "../utils/profanity.js";
+import cleanText from '../utils/profanity.js';
 
 const ChannelModalForm = ({ modal, channels }) => {
     const { t } = useTranslation();
+    const { authStore, chatStore, notificationsStore } = useAppStores();
     const navigate = useNavigate();
     const queryClient = useQueryClient();
-    const closeModal = useChatStore((state) => state.closeModal,);
-    const setCurrentChannelId = useChatStore((state) => state.setCurrentChannelId,);
-    const token = localStorage.getItem('token');
+    const token = useAuthStore((state) => state.token);
+    const logout = useAuthStore((state) => state.logout);
+    const closeModal = useChatStore((state) => state.closeModal);
+    const setCurrentChannelId = useChatStore((state) => state.setCurrentChannelId);
     const channel = channels.find((item) => String(item.id) === String(modal.channelId),);
     const isAdd = modal.type === 'add';
     const isRemove = modal.type === 'remove';
@@ -40,8 +43,8 @@ const ChannelModalForm = ({ modal, channels }) => {
     });
 
     const isCurrent = () => (
-        localStorage.getItem('token') === token
-        && useChatStore.getState().modal === modal
+        authStore.getState().token === token
+        && chatStore.getState().modal === modal
     );
 
     const mutation = useMutation({
@@ -66,9 +69,9 @@ const ChannelModalForm = ({ modal, channels }) => {
 
         onSuccess: async (result) => {
             if (isRemove) {
-                await removeChannelFromCache(queryClient, token, result.id);
+                await removeChannelFromCache(queryClient, token, result.id,);
             } else {
-                await upsertChannelInCache(queryClient, token, result);
+                await upsertChannelInCache(queryClient, token, result,);
             }
 
             if (!isCurrent()) {
@@ -85,14 +88,16 @@ const ChannelModalForm = ({ modal, channels }) => {
                 closeButtonProps: {
                     'aria-label': t('notifications.close'),
                 },
-            });
+            }, notificationsStore);
             closeModal();
         },
 
         onError: (error) => {
-            if (!isCurrent()) return;
+            if (!isCurrent()) {
+                return;
+            }
             if (error.status === 401) {
-                useAuthStore.getState().logout(token);
+                logout(token);
                 closeModal();
                 navigate('/login', { replace: true });
                 return;
@@ -109,14 +114,18 @@ const ChannelModalForm = ({ modal, channels }) => {
     });
 
     const busy = mutation.isPending;
-    const requestError = mutation.error && t(`channels.errors.${mutation.error.status}`,
+
+    const requestError = mutation.error && t(
+        `channels.errors.${mutation.error.status}`,
         {
             defaultValue: t('channels.errors.unconfirmed'),
         },
     );
 
     const handleClose = () => {
-        if (!busy) closeModal();
+        if (!busy) {
+            closeModal();
+        }
     };
 
     const handleSubmit = (event) => {
@@ -138,7 +147,7 @@ const ChannelModalForm = ({ modal, channels }) => {
             onClose={handleClose}
             closeOnEscape={!busy}
             closeOnClickOutside={!busy}
-            closeButtonProps={{disabled: busy, 'aria-label': t('common.close')}}
+            closeButtonProps={{disabled: busy, 'aria-label': t('common.close'),}}
         >
             <form noValidate onSubmit={handleSubmit}>
                 {unavailable && (<p className="form-error" role="alert">{t('channels.unavailable')}</p>)}
@@ -147,8 +156,8 @@ const ChannelModalForm = ({ modal, channels }) => {
                     <p className="channel-confirmation">
                         <Trans
                             i18nKey="channels.confirmation"
-                            values={{name: channel?.name ?? '',}}
-                            components={{strong: <strong />,}}
+                            values={{ name: channel?.name ?? '' }}
+                            components={{ strong: <strong /> }}
                         />
                     </p>
                 ) : (
@@ -193,12 +202,15 @@ const ChannelModalForm = ({ modal, channels }) => {
 
 const ChannelModal = ({ channels }) => {
     const modal = useChatStore((state) => state.modal);
-    return modal ? (
+    if (!modal) {
+        return null;
+    }
+    return (
         <ChannelModalForm
             key={`${modal.type}:${modal.channelId ?? 'new'}`}
             modal={modal}
             channels={channels}/>
-    ) : null;
+    );
 };
 
 export default ChannelModal;

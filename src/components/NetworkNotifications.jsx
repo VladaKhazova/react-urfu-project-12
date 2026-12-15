@@ -1,13 +1,15 @@
 import { useEffect } from 'react';
 import { notifications } from '@mantine/notifications';
 import { useTranslation } from 'react-i18next';
+import { useAppStores } from '../stores/AppStoresContext.js';
 
 const NetworkNotifications = () => {
     const { t } = useTranslation();
+    const { notificationsStore } = useAppStores();
 
     useEffect(() => {
         const handleOffline = () => {
-            notifications.hide('request-error');
+            notifications.hide('request-error', notificationsStore);
 
             notifications.show({
                 id: 'network-offline',
@@ -17,11 +19,11 @@ const NetworkNotifications = () => {
                 closeButtonProps: {
                     'aria-label': t('notifications.close'),
                 },
-            });
+            }, notificationsStore);
         };
 
         const handleOnline = () => {
-            notifications.hide('network-offline');
+            notifications.hide('network-offline', notificationsStore);
         };
         window.addEventListener('offline', handleOffline);
         window.addEventListener('online', handleOnline);
@@ -33,9 +35,8 @@ const NetworkNotifications = () => {
         return () => {
             window.removeEventListener('offline', handleOffline);
             window.removeEventListener('online', handleOnline);
-            notifications.hide('network-offline');
-        };
-    }, [t]);
+            notifications.hide('network-offline', notificationsStore);};
+    }, [t, notificationsStore]);
     return null;
 };
 
