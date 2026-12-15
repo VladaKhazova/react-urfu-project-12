@@ -5,6 +5,7 @@ import { I18nextProvider } from 'react-i18next';
 import initI18n from './i18n.js';
 import App from './App.jsx';
 import NetworkNotifications from './components/NetworkNotifications.jsx';
+import * as Sentry from '@sentry/react';
 
 const init = async (socket) => {
     const i18n = await initI18n();
@@ -13,11 +14,14 @@ const init = async (socket) => {
             return;
         }
 
+        Sentry.captureException(error);
         notifications.show({
             id: 'request-error',
             color: 'red',
             message: i18n.t(messageKey),
-            closeButtonProps: {'aria-label': i18n.t('notifications.close'),},
+            closeButtonProps: {
+                'aria-label': i18n.t('notifications.close'),
+            },
         });
     };
 
