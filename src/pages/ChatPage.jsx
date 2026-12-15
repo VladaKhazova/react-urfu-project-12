@@ -1,4 +1,4 @@
-import { Box, Button, Container, Divider, Flex, Group, Loader, Paper, ScrollArea, Stack, Text} from '@mantine/core';
+import { Box, Button, Container, Divider, Flex, Group, Loader, Paper, ScrollArea, Stack, Text } from '@mantine/core';
 import { useEffect } from 'react';
 import { useIsMutating, useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
@@ -141,9 +141,7 @@ const ChatPage = ({ socket }) => {
                                     size="lg"
                                     fw={700}
                                     truncate>
-                                    {currentChannel
-                                        ? t('channels.label', {name: currentChannel.name,})
-                                        : t('chat.title')}
+                                    {currentChannel?.name ?? t('chat.title')}
                                 </Text>
 
                                 {isError && (<Text c="red" role="alert">{t('chat.refreshError')}</Text>)}

@@ -31,7 +31,7 @@ export default {
         nickname: 'Ваш ник',
         username: 'Имя пользователя',
         password: 'Пароль',
-        confirmPassword: 'Подтвердить пароль',
+        confirmPassword: 'Подтвердите пароль',
         loginLink: 'Уже есть аккаунт? Войти',
         logout: 'Выйти',
         togglePassword: 'Показать или скрыть пароль',
