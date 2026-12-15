@@ -1,3 +1,4 @@
+import { Box, Button, Container, Divider, Flex, Group, Loader, Paper, ScrollArea, Stack, Text} from '@mantine/core';
 import { useEffect } from 'react';
 import { useIsMutating, useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
@@ -14,8 +15,8 @@ import cleanText from '../utils/profanity.js';
 const ChatPage = ({ socket }) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
-    const logout = useAuthStore((state) => state.logout);
     const token = useAuthStore((state) => state.token);
+    const logout = useAuthStore((state) => state.logout);
 
     const currentChannelId = useChatStore(
         (state) => state.currentChannelId,
@@ -84,20 +85,23 @@ const ChatPage = ({ socket }) => {
 
     if (isError && !data) {
         return (
-            <main className="page">
-                <p className="form-error" role="alert">{t('chat.loadError')}</p>
-                <button type="button" onClick={() => refetch()}>
-                    {t('common.retry')}
-                </button>
-            </main>
+            <Container size="sm" py="xl">
+                <Stack align="center">
+                    <Text c="red" role="alert">{t('chat.loadError')}</Text>
+                    <Button type="button" onClick={() => refetch()}>{t('common.retry')}</Button>
+                </Stack>
+            </Container>
         );
     }
 
     if (isPending) {
         return (
-            <main className="page">
-                <p role="status">{t('chat.loading')}</p>
-            </main>
+            <Container size="sm" py="xl">
+                <Group justify="center">
+                    <Loader size="sm" />
+                    <Text role="status">{t('chat.loading')}</Text>
+                </Group>
+            </Container>
         );
     }
 
@@ -115,46 +119,64 @@ const ChatPage = ({ socket }) => {
 
     return (
         <>
-            <main className="chat-layout">
-                <ChannelsList
-                    channels={channels}
-                    currentChannelId={currentChannel?.id}
-                    disabled={isSending || isChangingChannel}/>
+            <Container size="lg" px={0}>
+                <Paper withBorder radius="md">
+                    <Flex h="calc(100dvh - 100px)" mih={320}>
+                        <ChannelsList
+                            channels={channels}
+                            currentChannelId={currentChannel?.id}
+                            disabled={isSending || isChangingChannel}/>
 
-                <section
-                    className="chat-panel"
-                    aria-labelledby="channel-title">
-                    <header className="chat-header">
-                        <h1 id="channel-title">
-                            {currentChannel
-                                ? t('channels.label', {name: currentChannel.name,})
-                                : t('chat.title')}
-                        </h1>
-                        {isError && (
-                            <p className="form-error" role="alert">
-                                {t('chat.refreshError')}
-                            </p>
-                        )}
-                    </header>
+                        <Divider orientation="vertical" />
+                        <Stack
+                            component="section"
+                            flex={1}
+                            miw={0}
+                            gap={0}
+                            aria-labelledby="channel-title">
+                            <Box p="md">
+                                <Text
+                                    component="h1"
+                                    id="channel-title"
+                                    size="lg"
+                                    fw={700}
+                                    truncate>
+                                    {currentChannel
+                                        ? t('channels.label', {name: currentChannel.name,})
+                                        : t('chat.title')}
+                                </Text>
 
-                    <div className="messages">
-                        {channelMessages.length > 0 ? (
-                            <ul className="messages-list">
-                                {channelMessages.map((message) => (
-                                    <li key={message.id} className="message">
-                                        <strong>{message.username}: </strong>
-                                        {cleanText(message.body)}
-                                    </li>
-                                ))}
-                            </ul>
-                        ) : (
-                            <p>{currentChannel ? t('messages.empty') : t('messages.noChannels')}</p>
-                        )}
-                    </div>
+                                {isError && (<Text c="red" role="alert">{t('chat.refreshError')}</Text>)}
+                            </Box>
 
-                    <MessageForm channelId={currentChannel?.id} />
-                </section>
-            </main>
+                            <Divider />
+                            <ScrollArea
+                                flex={1}
+                                mih={0}
+                                p="md"
+                                type="auto"
+                                role="log"
+                                aria-live="polite">
+                                <Stack gap="sm">
+                                    {channelMessages.length > 0
+                                        ? channelMessages.map((message) => (
+                                            <Text key={message.id}>
+                                                <Text span fw={700}>{message.username}:{' '}</Text>
+                                                {cleanText(message.body)}
+                                            </Text>
+                                        ))
+                                        : (
+                                            <Text c="dimmed">{currentChannel ? t('messages.empty') : t('messages.noChannels')}</Text>
+                                        )}
+                                </Stack>
+                            </ScrollArea>
+                            <Divider />
+
+                            <MessageForm channelId={currentChannel?.id} />
+                        </Stack>
+                    </Flex>
+                </Paper>
+            </Container>
             <ChannelModal channels={channels} />
         </>
     );

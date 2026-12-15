@@ -1,9 +1,11 @@
-export const signupUser = async ({ username, password }) => {
+import apiRoutes from './routes.js';
+
+const requestAuth = async (url, { username, password }) => {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 15000);
 
     try {
-        const response = await fetch('/api/v1/signup', {
+        const response = await fetch(url, {
             method: 'POST',
 
             headers: {
@@ -19,14 +21,18 @@ export const signupUser = async ({ username, password }) => {
         });
 
         if (!response.ok) {
-            const error = new Error('Ошибка регистрации');
+            const error = new Error('AUTH_REQUEST_FAILED');
             error.status = response.status;
             throw error;
         }
 
         const data = await response.json();
-        if (!data.token || typeof data.token !== 'string' || typeof data.username !== 'string') {
-            throw new Error('Некорректный ответ сервера');
+        if (
+            typeof data.token !== 'string'
+            || !data.token
+            || typeof data.username !== 'string'
+        ) {
+            throw new Error('AUTH_RESPONSE_INVALID');
         }
 
         return data;
@@ -34,3 +40,11 @@ export const signupUser = async ({ username, password }) => {
         clearTimeout(timeoutId);
     }
 };
+
+export const loginUser = (values) => (
+    requestAuth(apiRoutes.login(), values)
+);
+
+export const signupUser = (values) => (
+    requestAuth(apiRoutes.signup(), values)
+);

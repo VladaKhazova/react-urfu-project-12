@@ -1,11 +1,11 @@
-import { Button, Group, Modal, TextInput } from '@mantine/core';
+import { Box, Button, Group, Modal, Stack, Text, TextInput } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useForm } from '@mantine/form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { Trans, useTranslation } from 'react-i18next';
-import {createChannel, renameChannel, removeChannel,} from '../api/chat.js';
-import {upsertChannelInCache, removeChannelFromCache,} from '../utils/chatCache.js';
+import { createChannel, renameChannel, removeChannel } from '../api/chat.js';
+import { upsertChannelInCache, removeChannelFromCache } from '../utils/chatCache.js';
 import { validateChannelName } from '../utils/channelValidator.js';
 import { useAppStores } from '../stores/AppStoresContext.js';
 import useChatStore from '../stores/useChatStore.js';
@@ -20,8 +20,15 @@ const ChannelModalForm = ({ modal, channels }) => {
     const token = useAuthStore((state) => state.token);
     const logout = useAuthStore((state) => state.logout);
     const closeModal = useChatStore((state) => state.closeModal);
-    const setCurrentChannelId = useChatStore((state) => state.setCurrentChannelId);
-    const channel = channels.find((item) => String(item.id) === String(modal.channelId),);
+
+    const setCurrentChannelId = useChatStore(
+        (state) => state.setCurrentChannelId,
+    );
+
+    const channel = channels.find(
+        (item) => String(item.id) === String(modal.channelId),
+    );
+
     const isAdd = modal.type === 'add';
     const isRemove = modal.type === 'remove';
     const unavailable = !isAdd && !channel?.removable;
@@ -29,16 +36,15 @@ const ChannelModalForm = ({ modal, channels }) => {
     const form = useForm({
         mode: 'controlled',
         initialValues: {
-            name: isAdd
-                ? ''
-                : channel?.name ?? ''},
+            name: isAdd ? '' : channel?.name ?? '',
+        },
         validateInputOnBlur: true,
         validate: {
             name: (value) => (
                 isRemove
                     ? null
-                    : validateChannelName(t, value, channels, isAdd ? null : modal.channelId,)
-            )
+                    : validateChannelName(t, value, channels, isAdd ? null : modal.channelId)
+            ),
         },
     });
 
@@ -69,9 +75,9 @@ const ChannelModalForm = ({ modal, channels }) => {
 
         onSuccess: async (result) => {
             if (isRemove) {
-                await removeChannelFromCache(queryClient, token, result.id,);
+                await removeChannelFromCache(queryClient, token, result.id);
             } else {
-                await upsertChannelInCache(queryClient, token, result,);
+                await upsertChannelInCache(queryClient, token, result);
             }
 
             if (!isCurrent()) {
@@ -149,53 +155,54 @@ const ChannelModalForm = ({ modal, channels }) => {
             closeOnClickOutside={!busy}
             closeButtonProps={{disabled: busy, 'aria-label': t('common.close'),}}
         >
-            <form noValidate onSubmit={handleSubmit}>
-                {unavailable && (<p className="form-error" role="alert">{t('channels.unavailable')}</p>)}
+            <Box component="form" noValidate onSubmit={handleSubmit}>
+                <Stack>
+                    {unavailable && (<Text c="red" role="alert">{t('channels.unavailable')}</Text>)}
 
-                {isRemove ? (
-                    <p className="channel-confirmation">
-                        <Trans
-                            i18nKey="channels.confirmation"
-                            values={{ name: channel?.name ?? '' }}
-                            components={{ strong: <strong /> }}
+                    {isRemove ? (
+                        <Text>
+                            <Trans
+                                i18nKey="channels.confirmation"
+                                values={{ name: channel?.name ?? '' }}
+                                components={{strong: <Text span fw={700} />,}}
+                            />
+                        </Text>
+                    ) : (
+                        <TextInput
+                            label={t('channels.name')}
+                            data-autofocus
+                            autoComplete="off"
+                            disabled={busy || unavailable}
+                            {...form.getInputProps('name')}
+                            onChange={(event) => {
+                                form.setFieldValue('name', event.currentTarget.value,);
+                                mutation.reset();
+                            }}
                         />
-                    </p>
-                ) : (
-                    <TextInput
-                        label={t('channels.name')}
-                        data-autofocus
-                        autoComplete="off"
-                        disabled={busy || unavailable}
-                        {...form.getInputProps('name')}
-                        onChange={(event) => {
-                            form.setFieldValue('name', event.currentTarget.value,);
-                            mutation.reset();
-                        }}/>
-                )}
+                    )}
 
-                {requestError && (
-                    <p className="form-error channel-request-error" role="alert">{requestError}</p>
-                )}
+                    {requestError && (<Text c="red" role="alert">{requestError}</Text>)}
 
-                <Group justify="flex-end" mt="md">
-                    <Button
-                        type="button"
-                        variant="default"
-                        data-autofocus={isRemove || undefined}
-                        disabled={busy}
-                        onClick={handleClose}>
-                        {t('common.cancel')}
-                    </Button>
+                    <Group justify="flex-end">
+                        <Button
+                            type="button"
+                            variant="default"
+                            data-autofocus={isRemove || undefined}
+                            disabled={busy}
+                            onClick={handleClose}>
+                            {t('common.cancel')}
+                        </Button>
 
-                    <Button
-                        type="submit"
-                        color={isRemove ? 'var(--color-error)' : 'var(--color-primary)'}
-                        loading={busy}
-                        disabled={busy || unavailable}>
-                        {t(`channels.actions.${modal.type}`)}
-                    </Button>
-                </Group>
-            </form>
+                        <Button
+                            type="submit"
+                            color={isRemove ? 'red' : undefined}
+                            loading={busy}
+                            disabled={busy || unavailable}>
+                            {t(`channels.actions.${modal.type}`)}
+                        </Button>
+                    </Group>
+                </Stack>
+            </Box>
         </Modal>
     );
 };
@@ -209,7 +216,8 @@ const ChannelModal = ({ channels }) => {
         <ChannelModalForm
             key={`${modal.type}:${modal.channelId ?? 'new'}`}
             modal={modal}
-            channels={channels}/>
+            channels={channels}
+        />
     );
 };
 

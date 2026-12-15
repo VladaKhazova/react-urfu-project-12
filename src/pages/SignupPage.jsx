@@ -1,4 +1,4 @@
-import { Button, PasswordInput, TextInput } from '@mantine/core';
+import {Anchor, Box, Button, Container, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useMutation } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router';
@@ -55,7 +55,6 @@ const SignupPage = () => {
                     mutation.mutate(values);
                 }
             },
-
             (errors) => {
                 const firstField = Object.keys(errors)[0];
                 form.getInputNode(firstField)?.focus();
@@ -64,55 +63,67 @@ const SignupPage = () => {
     };
 
     return (
-        <main className="page">
-            <h1>{t('auth.signup')}</h1>
+        <Container size={420} py="xl">
+            <Paper withBorder p="xl" radius="md">
+                <Stack>
+                    <Title order={1} size="h2">{t('auth.signup')}</Title>
 
-            <form
-                className="signup-form"
-                noValidate
-                onSubmit={handleSubmit}>
-                <TextInput
-                    label={t('auth.username')}
-                    name="username"
-                    autoComplete="username"
-                    required
-                    autoFocus
-                    disabled={mutation.isPending}
-                    {...form.getInputProps('username')}/>
-                <PasswordInput
-                    label={t('auth.password')}
-                    name="password"
-                    autoComplete="new-password"
-                    visibilityToggleButtonProps={{'aria-label': t('auth.togglePassword'),}}
-                    required
-                    disabled={mutation.isPending}
-                    {...form.getInputProps('password')}/>
-                <PasswordInput
-                    label={t('auth.confirmPassword')}
-                    name="confirmPassword"
-                    autoComplete="new-password"
-                    visibilityToggleButtonProps={{'aria-label': t('auth.togglePassword'),}}
-                    required
-                    disabled={mutation.isPending}
-                    {...form.getInputProps('confirmPassword')}/>
+                    <Box
+                        component="form"
+                        noValidate
+                        onSubmit={handleSubmit}>
+                        <Stack>
+                            <TextInput
+                                label={t('auth.username')}
+                                name="username"
+                                autoComplete="username"
+                                autoFocus
+                                required
+                                withAsterisk={false}
+                                disabled={mutation.isPending}
+                                {...form.getInputProps('username')}
+                            />
 
-                {mutation.isError && mutation.error.status !== 409 && (
-                    <p className="form-error" role="alert">
-                        {t('auth.errors.signupFailed')}
-                    </p>
-                )}
+                            <PasswordInput
+                                label={t('auth.password')}
+                                name="password"
+                                autoComplete="new-password"
+                                required
+                                withAsterisk={false}
+                                disabled={mutation.isPending}
+                                visibilityToggleButtonProps={{'aria-label': t('auth.togglePassword'),}}
+                                {...form.getInputProps('password')}
+                            />
 
-                <Button
-                    type="submit"
-                    color="var(--color-primary)"
-                    loading={mutation.isPending}
-                    disabled={mutation.isPending}>
-                    {t('auth.register')}
-                </Button>
-            </form>
+                            <PasswordInput
+                                label={t('auth.confirmPassword')}
+                                name="confirmPassword"
+                                autoComplete="new-password"
+                                required
+                                withAsterisk={false}
+                                disabled={mutation.isPending}
+                                visibilityToggleButtonProps={{'aria-label': t('auth.togglePassword'),}}
+                                {...form.getInputProps('confirmPassword')}
+                            />
 
-            <Link to="/login">{t('auth.loginLink')}</Link>
-        </main>
+                            {mutation.isError
+                                && mutation.error.status !== 409 && (
+                                    <Text c="red" role="alert">{t('auth.errors.signupFailed')}</Text>
+                                )}
+
+                            <Button
+                                type="submit"
+                                loading={mutation.isPending}
+                                disabled={mutation.isPending}>
+                                {t('auth.register')}
+                            </Button>
+                        </Stack>
+                    </Box>
+
+                    <Anchor component={Link} to="/login">{t('auth.loginLink')}</Anchor>
+                </Stack>
+            </Paper>
+        </Container>
     );
 };
 

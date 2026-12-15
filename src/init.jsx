@@ -10,7 +10,6 @@ import App from './App.jsx';
 import NetworkNotifications from './components/NetworkNotifications.jsx';
 import '@mantine/core/styles.css';
 import '@mantine/notifications/styles.css';
-import './index.css';
 
 const init = async (socket) => {
     const stores = createAppStores();

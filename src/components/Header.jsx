@@ -1,3 +1,4 @@
+import { Anchor, Button, Container, Group } from '@mantine/core';
 import { Link, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -17,22 +18,13 @@ const Header = () => {
     };
 
     return (
-        <header className="app-header">
-            <div className="app-header-inner">
-                <Link className="app-brand" to="/">
-                    {t('app.name')}
-                </Link>
+        <Container size="lg" h="100%">
+            <Group justify="space-between" h="100%" wrap="nowrap">
+                <Anchor component={Link} to="/" fw={700} size="xl" c="inherit" underline="never">{t('app.name')}</Anchor>
 
-                {token && (
-                    <button
-                        className="logout-button"
-                        type="button"
-                        onClick={handleLogout}>
-                        {t('auth.logout')}
-                    </button>
-                )}
-            </div>
-        </header>
+                {token && (<Button type="button" onClick={handleLogout}>{t('auth.logout')}</Button>)}
+            </Group>
+        </Container>
     );
 };
 

@@ -11,9 +11,29 @@
 
 [Открыть демо-чат](https://react-urfu-project-12-vhlsy.onrender.com)
 
+## Возможности
+
+- Регистрация, вход и выход
+- Обмен сообщениями в реальном времени
+- Создание, переименование и удаление каналов
+- Фильтрация нецензурных слов
+- Уведомления об успешных операциях и ошибках
+- Русская локализация
+- Мониторинг ошибок через Sentry
+
 ## Стек
 
 - JavaScript
+- React
+- React Router
+- Zustand
+- TanStack Query
+- Mantine и @mantine/form
+- Socket.IO
+- i18next
+- Vite
+- Sentry
+- leo-profanity
 
 ## Установка
 
@@ -22,6 +42,35 @@
 ```bash
 git clone https://github.com/VladaKhazova/react-urfu-project-12.git
 cd react-urfu-project-12
+make install
+cp .env.example .env.local
+```
+
+## Разработка
+
+Запустите сервер в первом терминале:
+
+```bash
+make start
+```
+
+Во втором терминале запустите Vite:
+
+```bash
+npm run dev
+```
+
+## Сборка и запуск
+
+```bash
+make build
+make start
+```
+
+## Проверка кода
+
+```bash
+npm run lint
 ```
 
 ## Использование
