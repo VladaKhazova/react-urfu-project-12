@@ -5,6 +5,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { createMessage } from '../api/chat.js';
 import { addMessageToCache } from '../utils/chatCache.js';
 import useAuthStore from '../stores/useAuthStore.js';
+import cleanText from "../utils/profanity.js";
 
 const MessageForm = ({ channelId }) => {
     const { t } = useTranslation();
@@ -45,7 +46,7 @@ const MessageForm = ({ channelId }) => {
             return;
         }
         mutation.mutate({
-            body: messageBody,
+            body: cleanText(messageBody),
             channelId,
             username,
         });

@@ -9,6 +9,7 @@ import { validateChannelName } from '../utils/channelValidator.js';
 import useChatStore from '../stores/useChatStore.js';
 import useAuthStore from '../stores/useAuthStore.js';
 import {notifications} from "@mantine/notifications";
+import cleanText from "../utils/profanity.js";
 
 const ChannelModalForm = ({ modal, channels }) => {
     const { t } = useTranslation();
@@ -122,7 +123,7 @@ const ChannelModalForm = ({ modal, channels }) => {
         form.onSubmit(
             ({ name }) => {
                 if (!busy && !unavailable) {
-                    mutation.mutate(name.trim());
+                    mutation.mutate(cleanText(name.trim()));
                 }
             },
             () => form.getInputNode('name')?.focus(),

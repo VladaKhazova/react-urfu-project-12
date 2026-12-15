@@ -9,6 +9,7 @@ import useChatSocket from '../hooks/useChatSocket.js';
 import MessageForm from '../components/MessageForm.jsx';
 import ChannelsList from '../components/ChannelsList.jsx';
 import ChannelModal from '../components/ChannelModal.jsx';
+import cleanText from "../utils/profanity.js";
 
 const ChatPage = ({ socket }) => {
     const { t } = useTranslation();
@@ -136,7 +137,7 @@ const ChatPage = ({ socket }) => {
                                 {channelMessages.map((message) => (
                                     <li key={message.id} className="message">
                                         <strong>{message.username}: </strong>
-                                        {message.body}
+                                        {cleanText(message.body)}
                                     </li>
                                 ))}
                             </ul>

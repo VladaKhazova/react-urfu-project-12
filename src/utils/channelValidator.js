@@ -1,7 +1,8 @@
 import { hasLength } from '@mantine/form';
+import cleanText from './profanity.js';
 
-export const validateChannelName = (t, value, channels, excludedId = null) => {
-    const name = value.trim();
+export const validateChannelName = (t, value, channels, excludedId = null,) => {
+    const name = cleanText(value.trim());
     const lengthError = hasLength(
         { min: 3, max: 20 },
         t('validation.nameLength'),
@@ -13,7 +14,8 @@ export const validateChannelName = (t, value, channels, excludedId = null) => {
 
     const exists = channels.some((channel) => (
         String(channel.id) !== String(excludedId)
-        && channel.name.trim().toLowerCase() === name.toLowerCase()
+        && cleanText(channel.name.trim()).toLowerCase()
+        === name.toLowerCase()
     ));
 
     return exists ? t('validation.uniqueChannel') : null;
